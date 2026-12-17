@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Kanak 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;overflow-x:hidden;
+  font-family:Quicksand,sans-serif;text-align:center;color:#fff4f7;
+  background:linear-gradient(#171447,#4b2a6b 60%,#b8577f) fixed}
+canvas{position:fixed;inset:0;pointer-events:none}
+section{display:none;position:relative;width:100%;max-width:520px;animation:in .8s ease}
+section.on{display:block}
+@keyframes in{from{opacity:0;transform:scale(.92)}}
+h1,h2{font-family:Caveat,cursive;font-size:clamp(2.4rem,9vw,3.6rem);margin-bottom:16px}
+p{line-height:1.7;font-size:1.05rem}
+button{font:700 1rem Quicksand,sans-serif;border:0;border-radius:40px;padding:13px 28px;margin:20px 6px 0;
+  background:#ffd166;color:#3a1c4a;cursor:pointer}
+button:focus-visible{outline:3px solid #fff}
+#env{font-size:7rem;background:none;padding:0;animation:beat 1.4s infinite}
+@keyframes beat{50%{transform:scale(1.12)}}
+.paper{background:#fff8ef;color:#43243f;border-radius:8px;padding:28px 22px;min-height:270px;
+  font:600 1.6rem/1.45 Caveat,cursive;white-space:pre-line;text-align:left;box-shadow:0 16px 40px #0006}
+#reason{font:600 1.9rem Caveat,cursive;min-height:110px;margin-top:16px}
+#jar{font-size:6rem;background:none;padding:0;margin:0}
+#no{background:#fff4f7}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<section class="on">
+  <h1 id="hello"></h1>
+  <p>I made something just for you.<br>Tap the letter.</p>
+  <button id="env" aria-label="Open the letter">💌</button>
+</section>
+
+<section>
+  <div class="paper" id="letter"></div>
+  <button onclick="show(2)">There's more 💗</button>
+</section>
+
+<section>
+  <h2>Why I love you, Kanak</h2>
+  <button id="jar" aria-label="Pick a reason">🫙</button>
+  <p>Tap the jar to pull out a reason</p>
+  <p id="reason" aria-live="polite"></p>
+  <button id="next" hidden onclick="show(3)">One last question</button>
+</section>
+
+<section>
+  <h2>Kanak, will you stay with me forever?</h2>
+  <button onclick="yes()">Yes 💖</button>
+  <button id="no">No</button>
+</section>
+
+<section>
+  <h1>Yayyy! 🥹💞</h1>
+  <p id="end"></p>
+</section>
+
+<script>
+/* ========= CHANGE THESE ========= */
+const HER_NAME = "Kanak";
+const YOUR_NAME = "Yours forever";
+const LETTER = `My dearest Kanak,
+
+I don't always find the right words, so I built you a little corner of the internet instead.
+
+You make ordinary days feel special. Your smile is my favourite thing, and my heart feels at home with you.
+
+I love you so, so much.`;
+const REASONS = [
+  "The way your smile fixes my whole day 🌸",
+  "How safe I feel just talking to you 🤍",
+  "Your laugh. I could replay it forever 🎶",
+  "You care, even about the little things 🧸",
+  "Because you are you, and that's everything ✨"
+];
+/* ================================ */
+
+const $ = id => document.getElementById(id);
+const pages = document.querySelectorAll("section");
+function show(n){ pages.forEach((p,i)=>p.classList.toggle("on", i===n)); }
+
+$("hello").textContent = "Hi, " + HER_NAME;
+
+const music = new Audio("music.mp3"); // optional song
+music.loop = true;
+
+$("env").onclick = () => {
+  music.play().catch(()=>{});
+  show(1);
+  const text = [...(LETTER + "\n\n— " + YOUR_NAME)];
+  let i = 0;
+  const t = setInterval(()=>{
+    $("letter").textContent += text[i++];
+    if(i >= text.length) clearInterval(t);
+  }, 35);
+};
+
+let r = 0;
+$("jar").onclick = () => {
+  $("reason").textContent = REASONS[r % REASONS.length];
+  burst(innerWidth/2, innerHeight/2, 15);
+  if(++r >= REASONS.length) $("next").hidden = false;
+};
+
+let tries = 0;
+const lines = ["Are you sure? 🥺","Think again 😢","Nice try 😜","Just press Yes 💗"];
+function dodge(){
+  $("no").textContent = lines[tries++ % lines.length];
+  $("no").style.transform = `translate(${Math.random()*160-80}px, ${Math.random()*140-30}px)`;
+}
+$("no").onmouseenter = dodge;
+$("no").onclick = dodge;
+
+function yes(){
+  show(4);
+  $("end").textContent = `${HER_NAME}, I choose you today, tomorrow and every day after. Now come give me a hug 🤗`;
+  setInterval(()=>burst(Math.random()*innerWidth, Math.random()*innerHeight*.7, 18), 600);
+}
+
+/* stars and floating hearts */
+const c = $("sky"), x = c.getContext("2d");
+let stars = [], hearts = [];
+function size(){
+  c.width = innerWidth; c.height = innerHeight;
+  stars = Array.from({length:90},()=>[Math.random()*c.width, Math.random()*c.height, Math.random()*6]);
+}
+addEventListener("resize", size); size();
+
+function burst(px,py,n){
+  for(let i=0;i<n;i++) hearts.push({x:px,y:py,vx:Math.random()*6-3,vy:Math.random()*-5-1,s:14+Math.random()*18,life:100});
+}
+addEventListener("pointerdown", e => burst(e.clientX, e.clientY, 5));
+
+(function draw(t=0){
+  x.clearRect(0,0,c.width,c.height);
+  stars.forEach(([a,b,p])=>{
+    x.globalAlpha = .4 + .4*Math.sin(t/600+p);
+    x.fillStyle = "#fff"; x.fillRect(a,b,2,2);
+  });
+  hearts = hearts.filter(h => h.life-- > 0);
+  hearts.forEach(h=>{
+    h.x += h.vx; h.y += h.vy; h.vy += .08;
+    x.globalAlpha = h.life/100;
+    x.font = h.s + "px serif"; x.fillText("💖", h.x, h.y);
+  });
+  x.globalAlpha = 1;
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
